@@ -1,0 +1,6 @@
+{
+  "name": "Fruit Assassin",
+  "description": "Fruit Assassin by VRP Game Ltd. — 1,500-level campaign across 15 chapters, 150 boss battles, realistic multi-cut fruit physics, 2P split-screen, blade & background shop, daily lucky wheel, and global leaderboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

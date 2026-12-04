@@ -1,0 +1,217 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.username is string && data.username.size() >= 2 && data.username.size() <= 24 &&
+             data.playerCode is string && data.playerCode.size() >= 4 && data.playerCode.size() <= 20 &&
+             data.coins is int && data.coins >= 0 && data.coins <= 100000000 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 100000000 &&
+             data.highestUnlockedLevel is int && data.highestUnlockedLevel >= 1 && data.highestUnlockedLevel <= 1500 &&
+             data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 2000000000 &&
+             (!('avatarId' in data) || (data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 40)) &&
+             (!('avatarBgId' in data) || (data.avatarBgId is string && data.avatarBgId.size() >= 1 && data.avatarBgId.size() <= 40)) &&
+             (!('profileThemeId' in data) || (data.profileThemeId is string && data.profileThemeId.size() >= 1 && data.profileThemeId.size() <= 40)) &&
+             (!('usernameColorId' in data) || (data.usernameColorId is string && data.usernameColorId.size() >= 1 && data.usernameColorId.size() <= 40)) &&
+             (!('nameBadgeId' in data) || (data.nameBadgeId is string && data.nameBadgeId.size() >= 1 && data.nameBadgeId.size() <= 40)) &&
+             (!('fontStyleId' in data) || (data.fontStyleId is string && data.fontStyleId.size() >= 1 && data.fontStyleId.size() <= 40)) &&
+             (!('bestScore' in data) || (data.bestScore is int && data.bestScore >= 0)) &&
+             (!('endlessBestScore' in data) || (data.endlessBestScore is int && data.endlessBestScore >= 0)) &&
+             (!('bestSurvivalSeconds' in data) || (data.bestSurvivalSeconds is int && data.bestSurvivalSeconds >= 0)) &&
+             (!('totalGamesPlayed' in data) || (data.totalGamesPlayed is int && data.totalGamesPlayed >= 0)) &&
+             (!('totalFruitsSliced' in data) || (data.totalFruitsSliced is int && data.totalFruitsSliced >= 0)) &&
+             (!('totalCombos' in data) || (data.totalCombos is int && data.totalCombos >= 0)) &&
+             (!('highestCombo' in data) || (data.highestCombo is int && data.highestCombo >= 0)) &&
+             (!('totalPlaytimeSeconds' in data) || (data.totalPlaytimeSeconds is int && data.totalPlaytimeSeconds >= 0)) &&
+             (!('equippedBladeId' in data) || (data.equippedBladeId is string && data.equippedBladeId.size() >= 1 && data.equippedBladeId.size() <= 40)) &&
+             (!('equippedBackgroundId' in data) || (data.equippedBackgroundId is string && data.equippedBackgroundId.size() >= 1 && data.equippedBackgroundId.size() <= 40)) &&
+             (!('vipUnlocked' in data) || data.vipUnlocked is bool) &&
+             (!('adsFreeUnlocked' in data) || data.adsFreeUnlocked is bool) &&
+             (!('unlockedBlades' in data) || isBoundedStringList(data.unlockedBlades, 30)) &&
+             (!('unlockedBackgrounds' in data) || isBoundedStringList(data.unlockedBackgrounds, 20)) &&
+             (!('unlockedAvatars' in data) || isBoundedStringList(data.unlockedAvatars, 30)) &&
+             (!('unlockedProfileThemes' in data) || isBoundedStringList(data.unlockedProfileThemes, 20)) &&
+             (!('unlockedAchievements' in data) || isBoundedStringList(data.unlockedAchievements, 20)) &&
+             (!('dailyStreak' in data) || (data.dailyStreak is int && data.dailyStreak >= 0 && data.dailyStreak <= 3650)) &&
+             (!('lastDailyClaimDay' in data) || (data.lastDailyClaimDay is string && data.lastDailyClaimDay.size() <= 20)) &&
+             (!('lastSpinDay' in data) || (data.lastSpinDay is string && data.lastSpinDay.size() <= 20)) &&
+             (!('lastSpinTimestampMs' in data) || (data.lastSpinTimestampMs is int && data.lastSpinTimestampMs >= 0)) &&
+             (!('gems' in data) || (data.gems is int && data.gems >= 0 && data.gems <= 10000000)) &&
+             (!('energy' in data) || (data.energy is int && data.energy >= 0 && data.energy <= 100000)) &&
+             (!('extraHearts' in data) || (data.extraHearts is int && data.extraHearts >= 0 && data.extraHearts <= 10000)) &&
+             (!('favoriteMode' in data) || (data.favoriteMode is string && data.favoriteMode.size() <= 30)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLevelProgress(data) {
+      return data.levelNumber is int && data.levelNumber >= 1 && data.levelNumber <= 1500 &&
+             data.stars is int && data.stars >= 0 && data.stars <= 3 &&
+             data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 100000000 &&
+             data.bestAccuracy is int && data.bestAccuracy >= 0 && data.bestAccuracy <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSpinHistory(data) {
+      return data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 40 &&
+             data.rewardLabel is string && data.rewardLabel.size() >= 1 && data.rewardLabel.size() <= 40 &&
+             data.coinsWon is int && data.coinsWon >= 0 && data.coinsWon <= 1000000 &&
+             data.jackpot is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidSplitMatch(data) {
+      return data.player1Name is string && data.player1Name.size() >= 1 && data.player1Name.size() <= 24 &&
+             data.player2Name is string && data.player2Name.size() >= 1 && data.player2Name.size() <= 24 &&
+             data.player1Score is int && data.player1Score >= 0 && data.player1Score <= 10000000 &&
+             data.player2Score is int && data.player2Score >= 0 && data.player2Score <= 10000000 &&
+             data.player1Combo is int && data.player1Combo >= 0 && data.player1Combo <= 500 &&
+             data.player2Combo is int && data.player2Combo >= 0 && data.player2Combo <= 500 &&
+             data.winnerName is string && data.winnerName.size() >= 1 && data.winnerName.size() <= 30 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.username is string && data.username.size() >= 2 && data.username.size() <= 24 &&
+             data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 40 &&
+             data.rankTitle is string && data.rankTitle.size() >= 1 && data.rankTitle.size() <= 40 &&
+             data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 2000000000 &&
+             data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 2000000000 &&
+             data.highestUnlockedLevel is int && data.highestUnlockedLevel >= 1 && data.highestUnlockedLevel <= 1500 &&
+             data.equippedBladeId is string && data.equippedBladeId.size() >= 1 && data.equippedBladeId.size() <= 40 &&
+             data.visibility == 'public' &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isOwner(userId) && isValidId(userId);
+
+      allow create: if isOwner(userId) && isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'username', 'playerCode', 'coins', 'xp', 'highestUnlockedLevel', 'totalScore', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'username', 'playerCode', 'avatarId', 'avatarBgId', 'profileThemeId',
+                         'usernameColorId', 'nameBadgeId', 'fontStyleId', 'coins', 'xp', 'highestUnlockedLevel',
+                         'totalScore', 'bestScore', 'endlessBestScore', 'bestSurvivalSeconds', 'totalGamesPlayed',
+                         'totalFruitsSliced', 'totalCombos', 'highestCombo', 'totalPlaytimeSeconds',
+                         'equippedBladeId', 'equippedBackgroundId', 'vipUnlocked', 'adsFreeUnlocked',
+                         'unlockedBlades', 'unlockedBackgrounds', 'unlockedAvatars', 'unlockedProfileThemes',
+                         'unlockedAchievements', 'dailyStreak', 'lastDailyClaimDay', 'lastSpinDay', 'lastSpinTimestampMs',
+                         'gems', 'energy', 'extraHearts', 'favoriteMode',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().playerCode == existing().playerCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'username', 'avatarId', 'avatarBgId', 'profileThemeId',
+                         'usernameColorId', 'nameBadgeId', 'fontStyleId', 'coins', 'xp', 'highestUnlockedLevel',
+                         'totalScore', 'bestScore', 'endlessBestScore', 'bestSurvivalSeconds', 'totalGamesPlayed',
+                         'totalFruitsSliced', 'totalCombos', 'highestCombo', 'totalPlaytimeSeconds',
+                         'equippedBladeId', 'equippedBackgroundId', 'vipUnlocked', 'adsFreeUnlocked',
+                         'unlockedBlades', 'unlockedBackgrounds', 'unlockedAvatars', 'unlockedProfileThemes',
+                         'unlockedAchievements', 'dailyStreak', 'lastDailyClaimDay', 'lastSpinDay', 'lastSpinTimestampMs',
+                         'gems', 'energy', 'extraHearts', 'favoriteMode',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /level_progress/{levelKey} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(levelKey);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(levelKey) &&
+                         incoming().keys().hasAll(['levelNumber', 'stars', 'bestScore', 'bestAccuracy', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['levelNumber', 'stars', 'bestScore', 'bestAccuracy', 'createdAt', 'updatedAt']) &&
+                         isValidLevelProgress(incoming());
+
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(levelKey) &&
+                         incoming().levelNumber == existing().levelNumber &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidLevelProgress(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['stars', 'bestScore', 'bestAccuracy', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(levelKey);
+      }
+
+      match /spin_history/{spinId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(spinId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(spinId) &&
+                         incoming().keys().hasAll(['dateLabel', 'rewardLabel', 'coinsWon', 'jackpot', 'createdAt']) &&
+                         incoming().keys().hasOnly(['dateLabel', 'rewardLabel', 'coinsWon', 'jackpot', 'createdAt']) &&
+                         isValidSpinHistory(incoming());
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(spinId);
+      }
+
+      match /split_matches/{matchId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(matchId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(matchId) &&
+                         incoming().keys().hasAll(['player1Name', 'player2Name', 'player1Score', 'player2Score', 'player1Combo', 'player2Combo', 'winnerName', 'createdAt']) &&
+                         incoming().keys().hasOnly(['player1Name', 'player2Name', 'player1Score', 'player2Score', 'player1Combo', 'player2Combo', 'winnerName', 'createdAt']) &&
+                         isValidSplitMatch(incoming());
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(matchId);
+      }
+    }
+
+    match /leaderboard/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId) && existing().visibility == 'public';
+      allow list: if isSignedIn() && resource.data.visibility == 'public';
+
+      allow create: if isOwner(entryId) && isValidId(entryId) &&
+                       incoming().keys().hasAll(['userId', 'username', 'avatarId', 'rankTitle', 'totalScore', 'bestScore', 'highestUnlockedLevel', 'equippedBladeId', 'visibility', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'username', 'avatarId', 'rankTitle', 'totalScore', 'bestScore', 'highestUnlockedLevel', 'equippedBladeId', 'visibility', 'createdAt', 'updatedAt']) &&
+                       isValidLeaderboardEntry(incoming());
+
+      allow update: if isOwner(entryId) && isValidId(entryId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().visibility == existing().visibility &&
+                       isValidLeaderboardEntry(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['username', 'avatarId', 'rankTitle', 'totalScore', 'bestScore', 'highestUnlockedLevel', 'equippedBladeId', 'updatedAt']);
+
+      allow delete: if isOwner(entryId) && isValidId(entryId);
+    }
+  }
+}

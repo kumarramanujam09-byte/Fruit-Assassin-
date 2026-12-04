@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player profile, currency, XP, unlocks, and progression state for Fruit Assassin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "username": { "type": "string", "description": "Display ninja handle (2-24 chars)." },
+        "playerCode": { "type": "string", "description": "Unique player identifier code." },
+        "avatarId": { "type": "string", "description": "Equipped avatar identifier." },
+        "avatarBgId": { "type": "string", "description": "Equipped avatar background ring identifier." },
+        "profileThemeId": { "type": "string", "description": "Equipped profile card theme identifier." },
+        "usernameColorId": { "type": "string", "description": "Equipped username neon color style." },
+        "nameBadgeId": { "type": "string", "description": "Equipped name badge identifier." },
+        "fontStyleId": { "type": "string", "description": "Equipped username gaming font style." },
+        "coins": { "type": "integer", "description": "In-game gold coin balance." },
+        "gems": { "type": "integer", "description": "In-game purple gem balance." },
+        "energy": { "type": "integer", "description": "In-game dojo energy balance." },
+        "extraHearts": { "type": "integer", "description": "Bonus hearts earned from Lucky Wheel." },
+        "xp": { "type": "integer", "description": "Total experience points earned." },
+        "highestUnlockedLevel": { "type": "integer", "description": "Highest unlocked campaign level (1-1500)." },
+        "totalScore": { "type": "integer", "description": "Cumulative score across all levels and modes." },
+        "bestScore": { "type": "integer", "description": "Best single-round score." },
+        "endlessBestScore": { "type": "integer", "description": "Best Endless Arcade Dojo score." },
+        "bestSurvivalSeconds": { "type": "integer", "description": "Longest survival time in seconds." },
+        "totalGamesPlayed": { "type": "integer", "description": "Total completed matches." },
+        "totalFruitsSliced": { "type": "integer", "description": "Lifetime fruits sliced." },
+        "totalCombos": { "type": "integer", "description": "Lifetime multi-fruit combos achieved." },
+        "highestCombo": { "type": "integer", "description": "Personal best combo multiplier." },
+        "totalPlaytimeSeconds": { "type": "integer", "description": "Cumulative playtime in seconds." },
+        "equippedBladeId": { "type": "string", "description": "Equipped katana or ultra blade ID." },
+        "equippedBackgroundId": { "type": "string", "description": "Equipped dojo arena background ID." },
+        "vipUnlocked": { "type": "boolean", "description": "VIP pass status." },
+        "adsFreeUnlocked": { "type": "boolean", "description": "Ads-free pass status." },
+        "unlockedBlades": { "type": "array", "description": "List of owned blade IDs (max 30)." },
+        "unlockedBackgrounds": { "type": "array", "description": "List of owned arena background IDs (max 20)." },
+        "unlockedAvatars": { "type": "array", "description": "List of owned avatar IDs (max 30)." },
+        "unlockedProfileThemes": { "type": "array", "description": "List of owned profile theme IDs (max 20)." },
+        "unlockedAchievements": { "type": "array", "description": "List of unlocked achievement IDs (max 20)." },
+        "dailyStreak": { "type": "integer", "description": "Consecutive daily login streak." },
+        "lastDailyClaimDay": { "type": "string", "description": "UTC date string of last daily bonus claim." },
+        "lastSpinDay": { "type": "string", "description": "UTC date string of last lucky wheel spin." },
+        "lastSpinTimestampMs": { "type": "integer", "description": "Epoch millisecond timestamp of last lucky wheel spin." },
+        "favoriteMode": { "type": "string", "description": "Most played game mode." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "username", "playerCode", "coins", "xp", "highestUnlockedLevel", "totalScore", "createdAt", "updatedAt"]
+    },
+    "LevelProgress": {
+      "title": "LevelProgress",
+      "description": "Per-level 3-star rating and high score for the 1,500-level campaign.",
+      "type": "object",
+      "properties": {
+        "levelNumber": { "type": "integer", "description": "Campaign level number (1-1500)." },
+        "stars": { "type": "integer", "description": "Stars earned (0-3)." },
+        "bestScore": { "type": "integer", "description": "Best score achieved on this level." },
+        "bestAccuracy": { "type": "integer", "description": "Best accuracy percentage (0-100)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["levelNumber", "stars", "bestScore", "bestAccuracy", "createdAt", "updatedAt"]
+    },
+    "SpinHistoryEntry": {
+      "title": "SpinHistoryEntry",
+      "description": "Record of a Daily Lucky Wheel spin reward.",
+      "type": "object",
+      "properties": {
+        "dateLabel": { "type": "string", "description": "Formatted date of spin." },
+        "rewardLabel": { "type": "string", "description": "Wheel segment label won." },
+        "coinsWon": { "type": "integer", "description": "Coins rewarded from spin." },
+        "jackpot": { "type": "boolean", "description": "Whether the spin hit a jackpot or high-value tier." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." }
+      },
+      "required": ["dateLabel", "rewardLabel", "coinsWon", "jackpot", "createdAt"]
+    },
+    "SplitScreenMatch": {
+      "title": "SplitScreenMatch",
+      "description": "Local 2-player horizontal split-screen duel match record.",
+      "type": "object",
+      "properties": {
+        "player1Name": { "type": "string", "description": "Player 1 custom name." },
+        "player2Name": { "type": "string", "description": "Player 2 custom name." },
+        "player1Score": { "type": "integer", "description": "Player 1 final score." },
+        "player2Score": { "type": "integer", "description": "Player 2 final score." },
+        "player1Combo": { "type": "integer", "description": "Player 1 longest combo." },
+        "player2Combo": { "type": "integer", "description": "Player 2 longest combo." },
+        "winnerName": { "type": "string", "description": "Winner display name or Draw." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." }
+      },
+      "required": ["player1Name", "player2Name", "player1Score", "player2Score", "player1Combo", "player2Combo", "winnerName", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public global leaderboard entry without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "username": { "type": "string", "description": "Public ninja display name." },
+        "avatarId": { "type": "string", "description": "Equipped avatar identifier." },
+        "rankTitle": { "type": "string", "description": "Current ninja rank title." },
+        "totalScore": { "type": "integer", "description": "Total cumulative campaign + arcade score." },
+        "bestScore": { "type": "integer", "description": "Personal best single round score." },
+        "highestUnlockedLevel": { "type": "integer", "description": "Highest level reached (1-1500)." },
+        "equippedBladeId": { "type": "string", "description": "Equipped blade ID." },
+        "visibility": { "type": "string", "enum": ["public"], "description": "Public visibility marker for list query parity." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "username", "avatarId", "rankTitle", "totalScore", "bestScore", "highestUnlockedLevel", "equippedBladeId", "visibility", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User-owned Fruit Assassin profile and progression state."
+    },
+    "/users/{userId}/level_progress/{levelKey}": {
+      "schema": { "$ref": "#/entities/LevelProgress" },
+      "description": "Per-level 3-star progress documents under user."
+    },
+    "/users/{userId}/spin_history/{spinId}": {
+      "schema": { "$ref": "#/entities/SpinHistoryEntry" },
+      "description": "Daily Lucky Wheel spin history entries under user."
+    },
+    "/users/{userId}/split_matches/{matchId}": {
+      "schema": { "$ref": "#/entities/SplitScreenMatch" },
+      "description": "Local 2P split-screen duel match history under user."
+    },
+    "/leaderboard/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Global leaderboard public score entries."
+    }
+  }
+}
